@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0 (2026-11-30)
+
+- **A third adapter, `qwen-code`, for Qwen Code 0.29.1; not a superharness yet: phone and background sessions unmeasured.** Places honour `QWEN_HOME` (default `~/.qwen`), records sit at `projects/<cwd slug>/chats/<id>.jsonl`, instructions in `QWEN.md`, project folder `.qwen`. It names 13 of the 14 moments (no interrupt), delivers identity as hook context, and reads Claude Code's question card shape from `ask_user_question`. Measured yes: refusing a tool (`refuseTool`). Everything else read from the 0.29.1 program text is `unmeasured`, never a no. New exports: `qwenCodePlaces`, `isQwenTurn`. No clause added to the standard.
+
 ## 0.4.4 (2026-11-30)
 
 - **Every scorecard row is re-measured on Claude Code 2.1.333 and codex-cli 0.172.0.** Claude Code now scores 22.9 of 23 and stays strongly recommended; `followsStanding` is now a measured yes (9 of 9 runs used the named tool, in a minimal setup without Supersuit). Its `moments` row now names 13 of 14, with PostCompact and SubagentStart added. Codex scores 20.7 of 23 and is supported, with one measured shortfall, `cardWaits`. That row stays at its measured no of 2026-10-13, because the app and the phone were not observed; through the app-server a blocking card stayed open 150 seconds, but that is not the person's view. Codex `followsStanding` and `steersMidTask` are now measured yes (minimal setup, a task of about 30 seconds). Commits ddbef05 and 5fa9c70.

@@ -6,6 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import claudeCode, { slugCwd } from "../src/adapters/claude-code.mjs";
 import codex, { isCodexTurn, CODEX_BACKGROUND } from "../src/adapters/codex.mjs";
+import qwenCode, { isQwenTurn } from "../src/adapters/qwen-code.mjs";
 import { ABILITIES, MOMENTS } from "../src/contract.mjs";
 
 const HOME = "/Users/someone";
@@ -467,4 +468,44 @@ test("no adapter evidence names the retired freedom: skill prefix", () => {
     assert.ok(text.includes("supersuit:<skill>"), `${name} names no skill prefix at all`);
     assert.doesNotMatch(text, /[/$]freedom:<skill>/, `${name} still names the retired freedom: prefix`);
   }
+});
+
+test("qwen-code: id, bin, moments, identity, card and the rows measured on 0.29.1", () => {
+  const p = qwenCode({});
+  assert.equal(p.id, "qwen-code");
+  assert.equal(p.label, "Qwen Code");
+  assert.equal(p.bin(), "qwen");
+  assert.equal(qwenCode({ FREEDOM_QWEN_BIN: " /x/qwen " }).bin(), "/x/qwen");
+  assert.equal(p.moments.interrupt, null);
+  assert.equal(p.moments.beforeTool, "PreToolUse");
+  assert.equal(p.events.length, 13);
+  assert.equal(p.deliverIdentity.via, "hook-context");
+  assert.deepEqual(p.questionCard.tools, ["ask_user_question"]);
+  assert.equal(p.vocabulary.askOperator, "ask_user_question");
+  assert.equal(p.pluginRootEnv, "CLAUDE_PLUGIN_ROOT");
+  assert.equal(p.abilities.phone.answer, "unmeasured");
+  assert.equal(p.abilities.backgroundSession.answer, "unmeasured");
+  assert.equal(p.abilities.refuseTool.answer, "yes");
+  assert.equal(p.startBackground, undefined);
+  assert.deepEqual(p.runPrompt({ prompt: "hi", extra: ["-m", "x"] }), { cmd: "qwen", args: ["-p", "hi", "-m", "x"] });
+});
+test("qwen-code: every row's evidence names the version and the day it was read", () => {
+  for (const [k, a] of Object.entries(qwenCode({}).abilities)) {
+    assert.match(a.evidence, /0\.29\.1/, k);
+    assert.match(a.evidence + (a.measured || ""), /2026-11-30/, k);
+  }
+});
+test("qwen-code: a turn is a user or assistant record, never one Qwen marks as system", () => {
+  assert.equal(isQwenTurn({ type: "user" }), true);
+  assert.equal(isQwenTurn({ type: "assistant", provenance: "assistant_output" }), true);
+  assert.equal(isQwenTurn({ type: "user", provenance: "system" }), false);
+  assert.equal(isQwenTurn({ type: "user", provenance: "goal_control" }), false);
+  assert.equal(isQwenTurn({ type: "user", provenance: "tool_result" }), false);
+  assert.equal(isQwenTurn({ type: "user", provenance: "real_user" }), true);
+  assert.equal(isQwenTurn({ type: "user", agentId: "a1" }), false);
+  assert.equal(isQwenTurn({ type: "user", subtype: "agent_message" }), false);
+  assert.equal(isQwenTurn({ type: "user", subtype: "mid_turn_user_message" }), true);
+  assert.equal(isQwenTurn({ type: "assistant", provenance: "subagent" }), false);
+  assert.equal(isQwenTurn({ type: "system" }), false);
+  assert.equal(isQwenTurn(null), false);
 });

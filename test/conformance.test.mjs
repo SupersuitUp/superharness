@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import claudeCode from "../src/adapters/claude-code.mjs";
 import codex from "../src/adapters/codex.mjs";
+import qwenCode from "../src/adapters/qwen-code.mjs";
 import { defineHarness } from "../src/define.mjs";
 import { CLAUSES } from "../src/contract.mjs";
 import { BAR } from "../src/bar.mjs";
@@ -17,6 +18,11 @@ test("both shipped adapters pass the static check with every core clause green",
     assert.equal(s.pass, true, JSON.stringify(s.failed));
     assert.equal(s.core.ok, s.core.total);
   }
+});
+test("qwen-code passes the static check with every core clause green", () => {
+  const s = summarize(checkStatic(qwenCode({})));
+  assert.equal(s.pass, true, JSON.stringify(s.failed));
+  assert.equal(s.core.ok, s.core.total);
 });
 test("a harness with no skills folder fails, and the failure names the clause", () => {
   const p = defineHarness({ id: "x", label: "X", configDir: (h) => h, transcriptsRoot: (h) => h,

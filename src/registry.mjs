@@ -14,11 +14,12 @@ import { pathToFileURL } from "node:url";
 import { defineHarness } from "./define.mjs";
 import claudeCode from "./adapters/claude-code.mjs";
 import codex from "./adapters/codex.mjs";
+import qwenCode from "./adapters/qwen-code.mjs";
 
 export const DEFAULT_HARNESS = "claude-code";
 
 /** The adapters this package ships. */
-export const BUILTIN = Object.freeze({ "claude-code": claudeCode, codex });
+export const BUILTIN = Object.freeze({ "claude-code": claudeCode, codex, "qwen-code": qwenCode });
 
 /** The ids of the shipped adapters. A registered outside adapter is resolvable but is not listed here. */
 export const HARNESSES = Object.keys(BUILTIN);
