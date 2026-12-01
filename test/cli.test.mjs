@@ -133,7 +133,7 @@ test("--version prints the package version and the standard version", () => {
   assert.equal(r.stdout.trim(), `${pkg.version} (standard 2.2.0)`);
 });
 test("list --json and which --json are machine readable, and which defaults to claude-code", () => {
-  assert.deepEqual(JSON.parse(run(["list", "--json"]).stdout).map((h) => h.id), ["claude-code", "codex"]);
+  assert.deepEqual(JSON.parse(run(["list", "--json"]).stdout).map((h) => h.id), ["claude-code", "codex", "qwen-code"]);
   const w = JSON.parse(run(["which", "--json"]).stdout);
   assert.equal(w.id, "claude-code");
   assert.equal(w.swapped, false);
@@ -219,11 +219,13 @@ test("rubric starts with whether each harness is a superharness, then prints bot
   const lines = r.stdout.split("\n");
   assert.equal(lines[0], "Claude Code: strongly recommended. Superharness, 11 of 11 (standard 2.2.0)");
   assert.equal(lines[1], "Codex: supported. Superharness, 11 of 11 (standard 2.2.0). Measured shortfalls: cardWaits");
-  assert.equal(lines[2], "");
+  assert.equal(lines[2], "Qwen Code: not a superharness, 5 of 11, missing: tools, unattended, helpers, permission, remoteControl, questionCard");
+  assert.equal(lines[3], "");
   assert.match(r.stdout, /^Claude Code  22\.9 of 23\n  moldability 8\.9 of 9, steerability 2 of 2, reach 12 of 12$/m);
   assert.match(r.stdout, /^Codex  20\.7 of 23\n  moldability 8\.7 of 9, steerability 2 of 2, reach 10 of 12$/m);
   assert.match(r.stdout, /^\s+2 of 2  It follows my standing instructions without being reminded: yes, measured 2026-11-30 on 2\.1\.333 \(Claude Code\)$/m);
-  assert.doesNotMatch(r.stdout, /not measured: /);
+  assert.doesNotMatch(r.stdout.split(/^Qwen Code  /m)[0], /not measured: /);
+  assert.match(r.stdout, /^Qwen Code  /m);
   assert.match(r.stdout, /^\s+0 of 2  A question waits for me as long as it takes: no, measured 2026-10-13 on codex-cli 0\.162\.1$/m);
   assert.match(r.stdout, /I can reach it by remote control from my phone: yes, measured 2026-10-13 on codex-cli 0\.162\.1/);
   const toy = run(["rubric", "--harness", toyFile]).stdout;
@@ -237,7 +239,7 @@ test("rubric --needs adds the recommendation as the last line, and --json carrie
   const j = JSON.parse(run(["rubric", "--json", "--needs", "phone,liveSessionRegistry"]).stdout);
   assert.equal(j.recommendation.pick, "claude-code");
   assert.equal(j.standard, "2.2.0");
-  assert.deepEqual(j.harnesses.map((h) => [h.id, h.superharness, h.bar.ok]), [["claude-code", true, 11], ["codex", true, 11]]);
+  assert.deepEqual(j.harnesses.map((h) => [h.id, h.superharness, h.bar.ok]), [["claude-code", true, 11], ["codex", true, 11], ["qwen-code", false, 5]]);
   assert.deepEqual(j.modelResults, []);
 });
 test("rubric exits 1 when a need was named and no superharness meets it", () => {
