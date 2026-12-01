@@ -150,7 +150,8 @@ export function qwenCodePlaces(env = {}) {
       home && cwd && sessionId
         ? join(configDir(home), "projects", slugCwd(cwd), "chats", `${sessionId}.jsonl`)
         : null,
-    // Same convention as Claude Code and Codex: a git worktree parked in one shared place.
+    // Supersuit's own parking place, shared with Claude Code and Codex on purpose (see the Codex
+    // note), not Qwen's: Qwen keeps its own worktrees in `.qwen-managed-worktrees`.
     worktreesDir: (root) => join(root, ".claude", "worktrees"),
     projectDir: (root) => join(root, ".qwen"),
     // QWEN.md in the config home, read at session start (AGENTS.md is also read; QWEN.md is the

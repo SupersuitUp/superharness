@@ -499,6 +499,13 @@ test("qwen-code: a turn is a user or assistant record, never one Qwen marks as s
   assert.equal(isQwenTurn({ type: "user" }), true);
   assert.equal(isQwenTurn({ type: "assistant", provenance: "assistant_output" }), true);
   assert.equal(isQwenTurn({ type: "user", provenance: "system" }), false);
+  assert.equal(isQwenTurn({ type: "user", provenance: "goal_control" }), false);
+  assert.equal(isQwenTurn({ type: "user", provenance: "tool_result" }), false);
+  assert.equal(isQwenTurn({ type: "user", provenance: "real_user" }), true);
+  assert.equal(isQwenTurn({ type: "user", agentId: "a1" }), false);
+  assert.equal(isQwenTurn({ type: "user", subtype: "agent_message" }), false);
+  assert.equal(isQwenTurn({ type: "user", subtype: "mid_turn_user_message" }), true);
+  assert.equal(isQwenTurn({ type: "assistant", provenance: "subagent" }), false);
   assert.equal(isQwenTurn({ type: "system" }), false);
   assert.equal(isQwenTurn(null), false);
 });

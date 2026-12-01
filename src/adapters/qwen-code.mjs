@@ -21,12 +21,20 @@ const envDir = (env, name) => {
 };
 
 /**
- * A Qwen typed turn: a `user` or `assistant` record, the same types Claude Code writes. Records
- * Qwen writes for itself carry provenance "system" and are not turns. Exported so a transcript
+ * A Qwen typed turn, as Qwen 0.29.1's own reader counts it. A `user` record is a turn when its
+ * provenance is unset or "real_user", it has no agentId, and its subtype is unset or
+ * "mid_turn_user_message". An `assistant` record is a turn when its provenance is unset or
+ * "assistant_output". Records Qwen writes for itself (system, goal_control, mod_prompt, subagent,
+ * tool_result) are not turns. Exported so a transcript
  * reader can import it without the whole adapter.
  */
-export const isQwenTurn = (o) =>
-  (o?.type === "user" || o?.type === "assistant") && o.provenance !== "system";
+export const isQwenTurn = (o) => {
+  if (o?.type === "user")
+    return (o.provenance === undefined || o.provenance === "real_user") && o.agentId === undefined &&
+      (o.subtype === undefined || o.subtype === "mid_turn_user_message");
+  if (o?.type === "assistant") return o.provenance === undefined || o.provenance === "assistant_output";
+  return false;
+};
 
 const MEASURED = "2026-11-30";
 const VERSION = "Qwen Code 0.29.1";
