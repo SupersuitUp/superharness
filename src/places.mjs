@@ -125,5 +125,45 @@ export function codexPlaces(env = {}) {
   };
 }
 
+/**
+ * Qwen Code's places, read from the 0.29.1 install on 2026-11-30. Honours QWEN_HOME. Qwen copies
+ * Claude Code's project-folder slug and record types, so the slug is the same function.
+ */
+export function qwenCodePlaces(env = {}) {
+  const configDir = (home) => envDir(env, "QWEN_HOME") || join(home, ".qwen");
+  // Qwen's extension installer unpacks into <configDir>/extensions (getExtensionsDir in the
+  // bundle). It keeps no marketplace catalog folder this package names, so that answers null.
+  const pluginCacheDir = (home) => join(configDir(home), "extensions");
+  const marketplacesDir = () => null;
+  return {
+    configDir,
+    settingsFile: (home) => join(configDir(home), "settings.json"),
+    pluginCacheDir,
+    marketplacesDir,
+    skillsDir: (home) => join(configDir(home), "skills"),
+    // `qwen sessions ps` asks a daemon; no per-process registry file is known. Null makes a
+    // caller say so instead of reading the wrong folder.
+    sessionsDir: () => null,
+    transcriptsRoot: (home) => join(configDir(home), "projects"),
+    // ~/.qwen/projects/<cwd slug>/chats/<sessionId>.jsonl. Null on a missing argument.
+    transcriptPath: (home, cwd, sessionId) =>
+      home && cwd && sessionId
+        ? join(configDir(home), "projects", slugCwd(cwd), "chats", `${sessionId}.jsonl`)
+        : null,
+    // Same convention as Claude Code and Codex: a git worktree parked in one shared place.
+    worktreesDir: (root) => join(root, ".claude", "worktrees"),
+    projectDir: (root) => join(root, ".qwen"),
+    // QWEN.md in the config home, read at session start (AGENTS.md is also read; QWEN.md is the
+    // file this package writes).
+    userInstructionsFile: (home) => join(configDir(home), "QWEN.md"),
+    isInsidePluginFolder: pluginFolderTest(pluginCacheDir, marketplacesDir),
+    // The bundle names oauth_creds.json in the config home for Qwen's own account sign-in.
+    credentialsFile: (home) => join(configDir(home), "oauth_creds.json"),
+    // Remote control is Claude Code's; Qwen has no counterpart this package names.
+    bridgeSpawnDir: () => null,
+    bridgePointerFile: () => null,
+  };
+}
+
 /** The places of every shipped harness, by id: `PLACES[id](env)`. */
-export const PLACES = Object.freeze({ "claude-code": claudeCodePlaces, codex: codexPlaces });
+export const PLACES = Object.freeze({ "claude-code": claudeCodePlaces, codex: codexPlaces, "qwen-code": qwenCodePlaces });

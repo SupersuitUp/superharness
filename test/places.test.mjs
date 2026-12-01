@@ -306,3 +306,20 @@ test("the purity row still holds with the new places, and catches one that reads
   const leaky = { ...PROFILES["claude-code"], bridgePointerFile: () => process.env.HOME };
   assert.match(checkStatic(leaky).find((r) => r.id === "purity").why, /bridgePointerFile/);
 });
+
+test("qwen-code: the config home is ~/.qwen, QWEN_HOME moves it, and a record sits under chats/", () => {
+  const { qwenCodePlaces } = places;
+  assert.equal(qwenCodePlaces({}).configDir("/h"), "/h/.qwen");
+  assert.equal(qwenCodePlaces({ QWEN_HOME: "/q" }).configDir("/h"), "/q");
+  assert.equal(qwenCodePlaces({ QWEN_HOME: "  " }).configDir("/h"), "/h/.qwen");
+  const p = qwenCodePlaces({});
+  assert.equal(p.transcriptPath("/h", "/private/tmp/x", "abc"), "/h/.qwen/projects/-private-tmp-x/chats/abc.jsonl");
+  assert.equal(p.transcriptPath("/h", "", "abc"), null);
+  assert.equal(p.userInstructionsFile("/h"), "/h/.qwen/QWEN.md");
+  assert.equal(p.projectDir("/repo"), "/repo/.qwen");
+  assert.equal(p.settingsFile("/h"), "/h/.qwen/settings.json");
+  assert.equal(p.sessionsDir("/h"), null);
+  assert.equal(p.isInsidePluginFolder("/h/.qwen/extensions/x", "/h"), true);
+  assert.equal(PLACES["qwen-code"], qwenCodePlaces);
+  assert.deepEqual(Object.keys(p).sort(), [...OLD_KEYS, ...NEW_KEYS].sort());
+});
