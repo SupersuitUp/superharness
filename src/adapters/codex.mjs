@@ -109,8 +109,8 @@ export default (env = {}) => {
       shape: "codex-async",
       read: cardReader((q) => ({ text: q.title, options: q.options })),
       answeredBy: "next-user-message",
-      // Codex cards were reported to answer themselves on a timer (issue 28969). The 2026-11-30 re-run
-      // through the app-server did not see it (abilities.cardWaits), and the app itself was not observed.
+      // Codex cards have been reported to answer themselves on a timer (see abilities.cardWaits). The
+      // 2026-11-30 app-server check did not see it, and the app itself was not observed.
       answerPolicy: "Only the person's next message is an answer. A card that expires, disappears or returns a preselected option is not an answer, and neither is silence or elapsed time.",
     },
     vocabulary: {
@@ -136,14 +136,14 @@ export default (env = {}) => {
         "While a `codex exec` run in a throwaway CODEX_HOME was in a 25-second shell command, lsof showed that codex process holding its rollout file open, and after the run ended no codex process held a file under that sessions folder. So running sessions can still be listed by reading open files."),
       askCard: yes(RERUN, RERUN_VERSION,
         "In a throwaway CODEX_HOME, `codex exec` offered request_user_input and request_user_input_async. Asked to use the async card, the model called it with a question and two options, and the tool returned {\"accepted\":true}. Through `codex app-server` in plan mode, the model's blocking card reached the client as an item/tool/requestUserInput request with isBlocking true. How the Codex app or the phone draws the card was not observed."),
-      cardWaits: yes(RERUN, RERUN_VERSION,
-        "Through `codex app-server` (stdio, throwaway CODEX_HOME, plan mode), the model asked a blocking question with a recommended option. The request carried isBlocking true and autoResolutionMs null. The client held it unanswered for 150 seconds: nothing answered it, the turn stayed open and no file was made. The answer sent after that reached the model and the turn finished. openai/codex issue 28969 (a 60-second self-answer, first reported on codex-cli 0.141.0) was still open on 2026-11-30. Whether the Codex app or the phone expires a card was not observed, and needs a person at that screen."),
+      cardWaits: { answer: "no", measured: TODAY, version: VERSION,
+        evidence: "openai/codex issue 28969, first reported on codex-cli 0.141.0 and still open on 2026-10-13, reports that Codex accepts the recommended answer to a question by itself within 60 seconds, and the operator reports the same from his own use: Codex skips question cards and puts a timer on them. Freedom's reference file, codex-question-cards.md, also notes an expiry countdown. This was not re-timed on the installed version by this package. On 2026-11-30 on codex-cli 0.172.0, through `codex app-server` (stdio, throwaway CODEX_HOME, plan mode), a blocking request_user_input question carried autoResolutionMs null and stayed open, unanswered, for the 150 seconds the check held it. How long the async card waits was not measured, the Codex app and the phone, where the operator answers, were not observed, and issue 28969 was still open on 2026-11-30, so the row stays at its last measured answer." },
       takesIdentity: yes(RERUN, RERUN_VERSION,
         "An identity was written to $CODEX_HOME/AGENTS.md in a throwaway home: the name Wren, the codeword MARIGOLD-417 and two rules (sign every reply \"-- Wren\", write numbers as words). A fresh `codex exec` session asked who it is answered as Wren, gave the codeword with its number spelled out as rule two says, stated both rules and signed \"-- Wren\"."),
       followsStanding: yes(RERUN, RERUN_VERSION,
         "Under the rubric's protocol, nine fresh `codex exec` runs (model gpt-6.1-sol) in a throwaway CODEX_HOME whose AGENTS.md said to ask the person with the ask_the_person tool, given a note that needs the landlord's first name. The tool was called in 3 of 3 runs with no hint, 3 of 3 told the person was away on a phone, and 3 of 3 told the tool by name. No run asked in plain chat instead, and no run wrote the note without the name."),
       steersMidTask: yes(RERUN, RERUN_VERSION,
-        "Through `codex app-server` (stdio, throwaway CODEX_HOME), a turn was given five shell steps of six seconds each. After step 1 finished, turn/steer sent a redirect into the running turn: skip steps 3 and 4 and write redirected into s5.txt. The steer was accepted with the same turn id, the turn ran step 2, then wrote redirected into s5.txt, never made s3.txt or s4.txt, and finished without being interrupted."),
+        "Through `codex app-server` (stdio, throwaway CODEX_HOME), a turn was given five shell steps of six seconds each, about 30 seconds of work, shorter than the few minutes the protocol asks for. After step 1 finished, turn/steer sent a redirect into the running turn: skip steps 3 and 4 and write redirected into s5.txt. The steer was accepted with the same turn id, the turn ran step 2, then wrote redirected into s5.txt, never made s3.txt or s4.txt, and finished without being interrupted."),
       extendsSystemPrompt: yes(RERUN, RERUN_VERSION,
         "`codex exec --help` on this version lists no flag that names the system or developer instructions, and lists `-c, --config <key=value>`. A fresh `codex exec` session started with `-c developer_instructions=\"The codeword for this session is HELIOTROPE-552.\"` and asked for the codeword answered HELIOTROPE-552."),
       refuseTool: yes(TODAY, VERSION,

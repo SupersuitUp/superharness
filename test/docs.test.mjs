@@ -220,5 +220,5 @@ test("the scorecard totals are the 2026-11-30 re-run's: the places still score n
   const { PROFILES } = await import("../src/registry.mjs");
   const cc = scoreHarness(PROFILES["claude-code"]), cx = scoreHarness(PROFILES.codex);
   assert.deepEqual([cc.total, cc.max, cc.bar.ok], [22.9, 23, 11]);
-  assert.deepEqual([cx.total, cx.max, cx.bar.ok], [22.7, 23, 11]);
+  assert.deepEqual([cx.total, cx.max, cx.bar.ok], [20.7, 23, 11]);
 });

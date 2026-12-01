@@ -31,11 +31,12 @@ test("a question that waits: a measured no scores nothing on the row, and the ha
   assert.ok(cx.total < cx.max - 2 + 0.01);
   assert.match(row.evidence, /28969/);
 });
-test("a question that waits: the shipped Codex row is the 2026-11-30 app-server yes", () => {
+test("a question that waits: the shipped Codex row is still the measured no, with the app-server check in its evidence", () => {
   const row = scoreHarness(codex({})).rows.find((r) => r.id === "cardWaits");
-  assert.equal(row.points, 2);
-  assert.equal(row.answer, "yes");
+  assert.equal(row.points, 0);
+  assert.equal(row.answer, "no");
   assert.match(row.evidence, /28969/);
+  assert.match(row.evidence, /150 seconds/);
 });
 test("a profile that says its cards wait without evidence scores nothing on the row", () => {
   const bare = scoreHarness(withAbilities({ cardWaits: { answer: "yes" } }));
@@ -70,9 +71,9 @@ test("a scorecard carries a subtotal per quality, and the subtotals add up to th
 test("the two shipped scorecards, by quality", () => {
   const cc = scoreHarness(claudeCode({})), cx = scoreHarness(codex({}));
   assert.deepEqual(cc.qualities, { moldability: { total: 8.9, max: 9 }, steerability: { total: 2, max: 2 }, reach: { total: 12, max: 12 } });
-  assert.deepEqual(cx.qualities, { moldability: { total: 8.7, max: 9 }, steerability: { total: 2, max: 2 }, reach: { total: 12, max: 12 } });
+  assert.deepEqual(cx.qualities, { moldability: { total: 8.7, max: 9 }, steerability: { total: 2, max: 2 }, reach: { total: 10, max: 12 } });
   assert.equal(cc.total, 22.9);
-  assert.equal(cx.total, 22.7);
+  assert.equal(cx.total, 20.7);
 });
 test("steering and standing instructions: both shipped harnesses score both rows as measured on 2026-11-30", () => {
   const row = (p, id) => scoreHarness(p).rows.find((r) => r.id === id);
@@ -298,9 +299,10 @@ test("standing: a superharness with no measured shortfall is strongly recommende
   assert.equal(cc.says, "strongly recommended");
   assert.deepEqual(cc.shortfalls, []);
   assert.deepEqual(cc.unmeasured, []);
-  // Measured 2026-11-30 on codex-cli 0.172.0: the three shortfalls of 2026-10-13 did not come back.
-  assert.equal(cx.id, "recommended");
-  assert.deepEqual(cx.shortfalls, []);
+  // After the 2026-11-30 re-run, cardWaits is Codex's one measured shortfall (judged on the app and phone).
+  assert.equal(cx.id, "supported");
+  assert.equal(cx.says, "supported");
+  assert.deepEqual(cx.shortfalls, ["cardWaits"]);
   assert.deepEqual(cx.unmeasured, []);
   const unmeasured = standing(defineHarness({ ...claudeCode({}), abilities: { ...claudeCode({}).abilities, followsStanding: { answer: "unmeasured" } } }));
   assert.equal(unmeasured.id, "recommended");

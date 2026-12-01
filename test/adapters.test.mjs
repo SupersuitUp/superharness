@@ -337,28 +337,31 @@ test("the two safety abilities carry what was run or read, on which version, for
   assert.match(cc.permissionGate.evidence, /--permission-mode/);
   assert.match(cc.permissionGate.evidence, /--allowedTools/);
 });
-test("cardWaits: Codex is a timed yes through the app-server that still cites the open issue and says the app was not observed", () => {
+test("cardWaits: Codex stays its last measured no, judged where the operator answers, with the app-server check added", () => {
+  // Ruling R8 (2026-11-30): cardWaits is judged on the app and the phone, which were not observed.
   const a = codex({}).abilities.cardWaits;
-  assert.equal(a.answer, "yes");
-  assert.equal(a.measured, "2026-11-30");
-  assert.equal(a.version, "codex-cli 0.172.0");
+  assert.equal(a.answer, "no");
+  assert.equal(a.measured, "2026-10-13");
+  assert.equal(a.version, "codex-cli 0.162.1");
+  assert.match(a.evidence, /not re-timed/);
   assert.match(a.evidence, /app-server/);
+  assert.match(a.evidence, /async card waits was not measured/);
   assert.match(a.evidence, /150 seconds/);
   assert.match(a.evidence, /autoResolutionMs null/);
   assert.match(a.evidence, /openai\/codex issue 28969/);
   assert.match(a.evidence, /0\.141\.0/);
   assert.match(a.evidence, /not observed/);
 });
-test("cardWaits: Claude Code's answer says it was read from the program's settings text, not timed, and says what the apps do", () => {
+test("cardWaits: Claude Code keeps its 2.1.296 reading and names the 2.1.333 app behaviour as an unobserved risk", () => {
   const a = claudeCode({}).abilities.cardWaits;
   assert.equal(a.answer, "yes");
-  assert.equal(a.measured, "2026-11-30");
-  assert.equal(a.version, "2.1.333 (Claude Code)");
+  assert.equal(a.measured, "2026-10-13");
+  assert.equal(a.version, "2.1.296 (Claude Code)");
   assert.match(a.evidence, /askUserQuestionTimeout/);
-  assert.match(a.evidence, /never/);
   assert.match(a.evidence, /not timed/);
+  assert.match(a.evidence, /unobserved risk/);
   assert.match(a.evidence, /desktop and web apps may move on/);
-  assert.match(a.evidence, /absent from the settings files/);
+  assert.match(a.evidence, /unset on the measuring Mac/);
 });
 test("the moldability and steerability answers say what was run, by whom, on which version, and what was not rerun", () => {
   const cx = codex({}).abilities, cc = claudeCode({}).abilities;
@@ -378,7 +381,10 @@ test("the moldability and steerability answers say what was run, by whom, on whi
   // steersMidTask: a redirect delivered into the running turn, not after it.
   assert.match(cx.steersMidTask.evidence, /turn\/steer/);
   assert.match(cc.steersMidTask.evidence, /--input-format stream-json/);
-  for (const a of [cx.steersMidTask, cc.steersMidTask]) assert.match(a.evidence, /never made s3\.txt or s4\.txt/);
+  for (const a of [cx.steersMidTask, cc.steersMidTask]) {
+    assert.match(a.evidence, /never made s3\.txt or s4\.txt/);
+    assert.match(a.evidence, /about 30 seconds of work, shorter than the few minutes the protocol asks for/);
+  }
   for (const a of [cx.takesIdentity, cc.takesIdentity]) assert.match(a.evidence, /MARIGOLD-417/);
   assert.match(cc.extendsSystemPrompt.evidence, /--append-system-prompt/);
   assert.match(cc.extendsSystemPrompt.evidence, /--system-prompt/);
