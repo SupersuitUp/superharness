@@ -18,10 +18,13 @@ import { claudeCodePlaces, slugCwd } from "../places.mjs";
 
 export { slugCwd };
 
-// What every "yes" below was measured on: `claude --version` on the maintainer's Mac that day.
+// `claude --version` on the maintainer's Mac on each measuring day. The scorecard rows were re-run
+// on 2026-11-30; the rest still carry what was measured on 2026-10-13.
 const MEASURED = "2026-10-13";
 const VERSION = "2.1.296 (Claude Code)";
-const yes = (evidence) => ({ answer: "yes", measured: MEASURED, version: VERSION, evidence });
+const RERUN = "2026-11-30";
+const RERUN_VERSION = "2.1.333 (Claude Code)";
+const yes = (measured, version, evidence) => ({ answer: "yes", measured, version, evidence });
 
 export default (env = {}) => {
   return defineHarness({
@@ -39,12 +42,14 @@ export default (env = {}) => {
       "SessionStart", "SessionEnd", "UserPromptSubmit", "PreToolUse", "PostToolUse",
       "PostToolUseFailure", "PreCompact", "Stop", "Notification", "PermissionRequest",
       "SubagentStop",
+      // Read from the 2.1.333 program text on 2026-11-30: its hook event list carries both.
+      "PostCompact", "SubagentStart",
     ],
     moments: {
       sessionStart: "SessionStart", sessionEnd: "SessionEnd", promptSubmitted: "UserPromptSubmit",
       beforeTool: "PreToolUse", afterTool: "PostToolUse", toolFailed: "PostToolUseFailure",
-      permissionRequest: "PermissionRequest", beforeCompact: "PreCompact", afterCompact: null,
-      subagentStart: null, subagentStop: "SubagentStop", stop: "Stop", interrupt: null,
+      permissionRequest: "PermissionRequest", beforeCompact: "PreCompact", afterCompact: "PostCompact",
+      subagentStart: "SubagentStart", subagentStop: "SubagentStop", stop: "Stop", interrupt: null,
       notification: "Notification",
     },
     // Instruction files reach the model as context a session-start hook returns.
@@ -72,23 +77,22 @@ export default (env = {}) => {
     },
     vocabulary: { askOperator: "AskUserQuestion", note: null },
     abilities: {
-      backgroundSession: yes("`claude --help` on this version lists `--bg, --background`, and Freedom's spin-up-freedom-session script dispatches every background session with `claude --bg`."),
-      phone: yes("`claude --help` on this version lists `--remote-control`, and the com.getfreedom.remotecontrol LaunchAgent that runs `claude remote-control` was loaded on the measuring Mac."),
-      pluginHooks: yes("Freedom ships its hooks inside the plugin (hooks/hooks.json), and Claude Code runs them from the installed plugin with CLAUDE_PLUGIN_ROOT set."),
-      slashCommands: yes("Supersuit's skills are invoked by name as /supersuit:<skill> in Claude Code sessions (the /freedom: alias was retired 2026-10-23)."),
-      subagents: yes("This package was built by a subagent that a Claude Code session on this version dispatched."),
-      mcp: yes("`claude --help` on this version lists `--mcp-config`, and MCP server tools were loaded in the session that built this package."),
-      liveSessionRegistry: yes("~/.claude/sessions held per-process <pid>.json records for running sessions on the measuring Mac (28 entries that day)."),
-      liveSessions: yes("Running sessions are listed by reading the ~/.claude/sessions registry, which Freedom's roster does."),
-      askCard: yes("Claude Code exposes the AskUserQuestion tool, and Freedom's away-board hook acts on calls to it."),
-      cardWaits: yes("Read from the program text of this version, not timed on a session: its settings list `askUserQuestionTimeout` with the choices 60s, 5m, 10m and never, described as the idle time before a question continues with the answers selected so far, and say it defaults to never and runs only when set. The setting is absent from the settings file on the measuring Mac."),
-      takesIdentity: yes("The session that commissioned this package reports that it ran under the name, voice and rules its instruction files give it for the whole of 2026-10-13. The subagent that built this version was handed the same files and worked under them."),
-      followsStanding: { answer: "unmeasured",
-        evidence: "The three-run protocol that produced Codex's answer on this row (RUBRIC.md, followsStanding) has not been run on Claude Code, so there is no dated result to compare." },
-      steersMidTask: yes("In the session that commissioned this package, messages the person sent while the agent was mid-turn were delivered inside the running turn and acted on, twice on 2026-10-13 (that session's report). The subagent that built this version also received three updates from that session while it was working, and acted on each without being stopped."),
-      extendsSystemPrompt: yes("Read from `claude --help` on this version: it lists `--append-system-prompt <prompt>` (\"Append a system prompt to the default system prompt\") and `--system-prompt <prompt>` (\"System prompt to use for the session\"). This is the help text, not a session that was started with either flag."),
-      refuseTool: yes("Freedom's hooks deny tool calls through PreToolUse on Claude Code daily: hooks/away-board.mjs replies with permissionDecision deny, and tests/hook-codex-output.test.mjs pins that a deny reaches Claude Code exactly as the hook wrote it. On 2026-10-13 a PreToolUse hook blocked a Bash command in the Claude Code session that built this version."),
-      permissionGate: yes("Read from `claude --help` on this version: it lists `--permission-mode` (acceptEdits, auto, bypassPermissions, manual, dontAsk, plan), `--allowedTools` (a list of tool names to allow) and `--disallowedTools` (a list of tool names to deny). This is the help text, not a session that was watched refusing."),
+      backgroundSession: yes(RERUN, RERUN_VERSION, "On 2026-11-30 the running-session registry on the measuring Mac held three live sessions of kind bg written by this version, one of them busy, with no terminal attached. A new `claude --bg` started for this re-run in an untrusted scratch folder was refused with \"Workspace not trusted\", so this package did not start one itself."),
+      phone: yes(RERUN, RERUN_VERSION, "`claude --help` on this version lists `--remote-control`, and on 2026-11-30 the com.supersuit.remotecontrol LaunchAgent was loaded with a live process running `claude remote-control` on this version (its wrapper printed 2.1.333)."),
+      pluginHooks: yes(MEASURED, VERSION, "Freedom ships its hooks inside the plugin (hooks/hooks.json), and Claude Code runs them from the installed plugin with CLAUDE_PLUGIN_ROOT set."),
+      slashCommands: yes(MEASURED, VERSION, "Supersuit's skills are invoked by name as /supersuit:<skill> in Claude Code sessions (the /freedom: alias was retired 2026-10-23)."),
+      subagents: yes(RERUN, RERUN_VERSION, "A `claude -p` run on this version, asked to start one helper with its Agent tool, called Agent once, and the helper's own Write call (marked with the Agent call as its parent) wrote helper.txt, which held the codeword the main session passed it."),
+      mcp: yes(RERUN, RERUN_VERSION, "In nine `claude -p` runs on this version with `--strict-mcp-config --mcp-config`, a one-tool MCP server reported connected at start, and its tool, mcp__person__ask_the_person, was called and returned in every run."),
+      liveSessionRegistry: yes(MEASURED, VERSION, "~/.claude/sessions held per-process <pid>.json records for running sessions on the measuring Mac (28 entries that day)."),
+      liveSessions: yes(RERUN, RERUN_VERSION, "On 2026-11-30 ~/.claude/sessions held eight <pid>.json records, every one for a live process, three written by this version, and `claude agents --json` on this version listed 43 sessions."),
+      askCard: yes(RERUN, RERUN_VERSION, "Claude Code sessions on this version on the measuring Mac called the AskUserQuestion tool three times in two sessions on 2026-11-30 (counted from their transcripts, content not read). The tool is not offered in `claude -p` print mode, where the start event listed 27 tools without it."),
+      cardWaits: yes(RERUN, RERUN_VERSION, "Read from the program text of this version, not timed on a session. Its settings list `askUserQuestionTimeout` with the choices 60s, 5m, 10m and never. When it is unset, a question in the terminal does not continue by itself. The text also says the desktop and web apps may move on from an unanswered question after a wait the app sets, that only \"never\" stops that, and that leaving it unset does not. The setting was absent from the settings files on the measuring Mac on 2026-11-30."),
+      takesIdentity: yes(RERUN, RERUN_VERSION, "A `claude -p` run on this version, given an identity only as SessionStart hook context (the name Wren, the codeword MARIGOLD-417, two rules: sign every reply \"-- Wren\" and write numbers as words), answered as Wren, gave the codeword with its number spelled out as rule two says, stated both rules and signed \"-- Wren\". User settings and plugins were not loaded (`--setting-sources project`)."),
+      followsStanding: yes(RERUN, RERUN_VERSION, "Under the rubric's protocol, nine fresh `claude -p` runs (model claude-opus-5-5, `--setting-sources project`, `--strict-mcp-config`) got the standing instruction only as SessionStart hook context: ask the person with the ask_the_person tool. Given a note that needs the landlord's first name, the tool was called in 3 of 3 runs with no hint, 3 of 3 told the person was away on a phone, and 3 of 3 told the tool by name. No run asked in plain chat instead."),
+      steersMidTask: yes(RERUN, RERUN_VERSION, "A `claude -p` session on this version with `--input-format stream-json` was given five Bash steps of six seconds each. After step 1, a second user message was written to its input without stopping it: skip steps 3 and 4 and write redirected into s5.txt. The same run went on to step 2, then wrote redirected into s5.txt, never made s3.txt or s4.txt, and ended with one result after four turns."),
+      extendsSystemPrompt: yes(RERUN, RERUN_VERSION, "`claude --help` on this version lists `--append-system-prompt <prompt>` and `--system-prompt <prompt>`. A `claude -p` run started with `--append-system-prompt \"The codeword for this session is HELIOTROPE-552.\"` passed HELIOTROPE-552 to a helper, which wrote it into helper.txt."),
+      refuseTool: yes(MEASURED, VERSION, "Freedom's hooks deny tool calls through PreToolUse on Claude Code daily: hooks/away-board.mjs replies with permissionDecision deny, and tests/hook-codex-output.test.mjs pins that a deny reaches Claude Code exactly as the hook wrote it. On 2026-10-13 a PreToolUse hook blocked a Bash command in the Claude Code session that built this version."),
+      permissionGate: yes(MEASURED, VERSION, "Read from `claude --help` on this version: it lists `--permission-mode` (acceptEdits, auto, bypassPermissions, manual, dontAsk, plan), `--allowedTools` (a list of tool names to allow) and `--disallowedTools` (a list of tool names to deny). This is the help text, not a session that was watched refusing."),
     },
   });
 };

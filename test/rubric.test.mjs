@@ -20,14 +20,21 @@ test("a measured yes scores its weight; unmeasured scores nothing and is listed 
   assert.deepEqual(cx.unmeasured, []);
   assert.ok(cc.total <= cc.max);
 });
-test("a question that waits: Codex scores nothing on the row, as a measured no, and is still a superharness", () => {
-  const cx = scoreHarness(codex({}));
+test("a question that waits: a measured no scores nothing on the row, and the harness is still a superharness", () => {
+  const no = { answer: "no", measured: "2026-10-13", version: "codex-cli 0.162.1", evidence: "openai/codex issue 28969 reports a 60-second self-answer." };
+  const cx = scoreHarness(defineHarness({ ...codex({}), abilities: { ...codex({}).abilities, cardWaits: no } }));
   const row = cx.rows.find((r) => r.id === "cardWaits");
   assert.equal(row.points, 0);
   assert.equal(row.answer, "no");
   assert.ok(!cx.unmeasured.includes("cardWaits"));
   assert.equal(cx.superharness, true);
   assert.ok(cx.total < cx.max - 2 + 0.01);
+  assert.match(row.evidence, /28969/);
+});
+test("a question that waits: the shipped Codex row is the 2026-11-30 app-server yes", () => {
+  const row = scoreHarness(codex({})).rows.find((r) => r.id === "cardWaits");
+  assert.equal(row.points, 2);
+  assert.equal(row.answer, "yes");
   assert.match(row.evidence, /28969/);
 });
 test("a profile that says its cards wait without evidence scores nothing on the row", () => {
@@ -62,22 +69,20 @@ test("a scorecard carries a subtotal per quality, and the subtotals add up to th
 });
 test("the two shipped scorecards, by quality", () => {
   const cc = scoreHarness(claudeCode({})), cx = scoreHarness(codex({}));
-  assert.deepEqual(cc.qualities, { moldability: { total: 6.6, max: 9 }, steerability: { total: 2, max: 2 }, reach: { total: 12, max: 12 } });
-  assert.deepEqual(cx.qualities, { moldability: { total: 6.7, max: 9 }, steerability: { total: 0, max: 2 }, reach: { total: 10, max: 12 } });
-  assert.equal(cc.total, 20.6);
-  assert.equal(cx.total, 16.7);
+  assert.deepEqual(cc.qualities, { moldability: { total: 8.9, max: 9 }, steerability: { total: 2, max: 2 }, reach: { total: 12, max: 12 } });
+  assert.deepEqual(cx.qualities, { moldability: { total: 8.7, max: 9 }, steerability: { total: 2, max: 2 }, reach: { total: 12, max: 12 } });
+  assert.equal(cc.total, 22.9);
+  assert.equal(cx.total, 22.7);
 });
-test("steerability: Codex scores nothing on either row; Claude Code scores one and has the other unmeasured", () => {
+test("steering and standing instructions: both shipped harnesses score both rows as measured on 2026-11-30", () => {
   const row = (p, id) => scoreHarness(p).rows.find((r) => r.id === id);
-  for (const id of ["followsStanding", "steersMidTask"]) {
-    assert.equal(row(codex({}), id).points, 0, id);
-    assert.equal(row(codex({}), id).answer, "no", id);
-    assert.ok(!scoreHarness(codex({})).unmeasured.includes(id), id);
+  for (const p of [codex({}), claudeCode({})]) {
+    for (const id of ["followsStanding", "steersMidTask"]) {
+      assert.equal(row(p, id).points, 2, `${p.id} ${id}`);
+      assert.equal(row(p, id).answer, "yes", `${p.id} ${id}`);
+    }
+    assert.deepEqual(scoreHarness(p).unmeasured, [], p.id);
   }
-  assert.equal(row(claudeCode({}), "steersMidTask").points, 2);
-  assert.equal(row(claudeCode({}), "followsStanding").points, 0);
-  assert.equal(row(claudeCode({}), "followsStanding").answer, "unmeasured");
-  assert.deepEqual(scoreHarness(claudeCode({})).unmeasured, ["followsStanding"]);
 });
 test("identity and the starting instructions: both shipped harnesses score both rows", () => {
   for (const p of [claudeCode({}), codex({})]) {
@@ -198,7 +203,7 @@ test("the max is the sum of the weights, and the total is the sum of the points"
   }
 });
 test("the moments row is the share of the fourteen moments the harness names, scaled to its weight", () => {
-  assert.equal(scoreHarness(claudeCode({})).rows.find((r) => r.id === "moments").points, 1.6); // 11 of 14
+  assert.equal(scoreHarness(claudeCode({})).rows.find((r) => r.id === "moments").points, 1.9); // 13 of 14
   assert.equal(scoreHarness(codex({})).rows.find((r) => r.id === "moments").points, 1.7);      // 12 of 14
   assert.equal(scoreHarness(toy()).rows.find((r) => r.id === "moments").points, 0.1);          // 1 of 14
   assert.match(scoreHarness(codex({})).rows.find((r) => r.id === "moments").answer, /12 of 14/);
@@ -236,9 +241,11 @@ test("recommend ranks a superharness that has the need above one that does not, 
 test("recommend with no needs picks the highest total among superharnesses and says that is why", () => {
   const r = recommend({ needs: [] }, [codex({}), claudeCode({})]);
   assert.equal(r.pick, "claude-code");
-  assert.match(r.because, /^Claude Code, because it scores highest of the 2 superharnesses scored \(20\.6 of 23\)/);
-  assert.equal(recommend({ needs: ["cardWaits"] }, [codex({}), claudeCode({})]).pick, "claude-code");
-  assert.match(recommend({ needs: ["cardWaits"] }, [codex({})]).because, /a question card that waits for you \(measured no on 2026-10-13\)/);
+  assert.match(r.because, /^Claude Code, because it scores highest of the 2 superharnesses scored \(22\.9 of 23\)/);
+  const noWait = defineHarness({ ...codex({}), abilities: { ...codex({}).abilities,
+    cardWaits: { answer: "no", measured: "2026-10-13", version: "codex-cli 0.162.1", evidence: "issue 28969" } } });
+  assert.equal(recommend({ needs: ["cardWaits"] }, [noWait, claudeCode({})]).pick, "claude-code");
+  assert.match(recommend({ needs: ["cardWaits"] }, [noWait]).because, /a question card that waits for you \(measured no on 2026-10-13\)/);
 });
 test("recommend with no pick names what each superharness is missing, and tells unmeasured from a measured no", () => {
   const r = recommend({ needs: ["pluginHooks", "liveSessionRegistry"] }, [codex({})]);
@@ -290,10 +297,19 @@ test("standing: a superharness with no measured shortfall is strongly recommende
   assert.equal(cc.id, "recommended");
   assert.equal(cc.says, "strongly recommended");
   assert.deepEqual(cc.shortfalls, []);
-  assert.deepEqual(cc.unmeasured, ["followsStanding"], "an unmeasured row is named, and is not a shortfall");
-  assert.equal(cx.id, "supported");
-  assert.equal(cx.says, "supported");
-  assert.deepEqual(cx.shortfalls.sort(), ["cardWaits", "followsStanding", "steersMidTask"]);
+  assert.deepEqual(cc.unmeasured, []);
+  // Measured 2026-11-30 on codex-cli 0.172.0: the three shortfalls of 2026-10-13 did not come back.
+  assert.equal(cx.id, "recommended");
+  assert.deepEqual(cx.shortfalls, []);
+  assert.deepEqual(cx.unmeasured, []);
+  const unmeasured = standing(defineHarness({ ...claudeCode({}), abilities: { ...claudeCode({}).abilities, followsStanding: { answer: "unmeasured" } } }));
+  assert.equal(unmeasured.id, "recommended");
+  assert.deepEqual(unmeasured.unmeasured, ["followsStanding"], "an unmeasured row is named, and is not a shortfall");
+  const three = { answer: "no", measured: "2026-10-13", version: "codex-cli 0.162.1", evidence: "seen not to" };
+  const old = standing(defineHarness({ ...codex({}), abilities: { ...codex({}).abilities, cardWaits: three, followsStanding: three, steersMidTask: three } }));
+  assert.equal(old.id, "supported");
+  assert.equal(old.says, "supported");
+  assert.deepEqual(old.shortfalls.sort(), ["cardWaits", "followsStanding", "steersMidTask"]);
 });
 test("standing: a harness below the bar has no standing above it, whatever its scorecard says", async () => {
   const { standing } = await import("../src/rubric.mjs");

@@ -153,21 +153,21 @@ Whether each harness is a superharness, then the scorecard for each, with a subt
 
 ```
 $ superharness rubric --needs liveSessionRegistry
-Claude Code: strongly recommended. Superharness, 11 of 11 (standard 2.2.0). Not measured yet: followsStanding
-Codex: supported. Superharness, 11 of 11 (standard 2.2.0). Measured shortfalls: cardWaits, followsStanding, steersMidTask
+Claude Code: strongly recommended. Superharness, 11 of 11 (standard 2.2.0)
+Codex: strongly recommended. Superharness, 11 of 11 (standard 2.2.0)
 
-Claude Code  20.6 of 23
-  moldability 6.6 of 9, steerability 2 of 2, reach 12 of 12
-    3 of 3  I can reach it by remote control from my phone: yes, measured 2026-10-13 on 2.1.296 (Claude Code)
-            `claude --help` on this version lists `--remote-control`, and the com.getfreedom.remotecontrol LaunchAgent that runs `claude remote-control` was loaded on the measuring Mac.
-    2 of 2  It can work while I am not watching: yes, measured 2026-10-13 on 2.1.296 (Claude Code)
+Claude Code  22.9 of 23
+  moldability 8.9 of 9, steerability 2 of 2, reach 12 of 12
+    3 of 3  I can reach it by remote control from my phone: yes, measured 2026-11-30 on 2.1.333 (Claude Code)
+            `claude --help` on this version lists `--remote-control`, and on 2026-11-30 the com.supersuit.remotecontrol LaunchAgent was loaded with a live process running `claude remote-control` on this version (its wrapper printed 2.1.333).
+    2 of 2  It can work while I am not watching: yes, measured 2026-11-30 on 2.1.333 (Claude Code)
   ...
 
-Codex  16.7 of 23
-  moldability 6.7 of 9, steerability 0 of 2, reach 10 of 12
+Codex  22.7 of 23
+  moldability 8.7 of 9, steerability 2 of 2, reach 12 of 12
     3 of 3  I can reach it by remote control from my phone: yes, measured 2026-10-13 on codex-cli 0.162.1
   ...
-    0 of 2  A question waits for me as long as it takes: no, measured 2026-10-13 on codex-cli 0.162.1
+    2 of 2  A question waits for me as long as it takes: yes, measured 2026-11-30 on codex-cli 0.172.0
   ...
   1.7 of 2  My rules run at every moment, not only some: 12 of 14
             The adapter names 12 of the standard's 14 moments.
@@ -309,9 +309,9 @@ A harness that checks ten boxes is reported as ten of eleven, with the missing o
 
 ## What was measured
 
-Every answer in the two shipped adapters carries its date, its version and its evidence sentence, and `superharness rubric` and `superharness check` print them. Three of Codex's answers (remote control, the question card, helper agents) rest on the operator's firsthand report of 2026-10-13, and each sentence says so. One, a rule that says no to a tool on Codex, was measured by this package with a single live run that day on codex-cli 0.162.1: the rule fired, Codex reported the command blocked, and the file the command would have made was not created.
+Every answer in the two shipped adapters carries its date, its version and its evidence sentence, and `superharness rubric` and `superharness check` print them. On 2026-11-30 every scorecard row was re-run by its protocol on Claude Code 2.1.333 and codex-cli 0.172.0, with two exceptions on Codex: remote control still rests on the operator's firsthand report of 2026-10-13, and the background session row keeps its run of 2026-10-17, because re-running it starts an app-server daemon. One safety answer, a rule that says no to a tool on Codex, was measured by this package with a single live run on 2026-10-13 on codex-cli 0.162.1: the rule fired, Codex reported the command blocked, and the file the command would have made was not created.
 
-Both check all eleven boxes, and the scorecard still tells them apart: Claude Code totals 20.6 of 23 and Codex 16.7. Three rows make the difference. A question card on Codex has been reported to answer itself on a timer (openai/codex issue 28969, open on 2026-10-13, and the operator's own report). Codex did not use the tool its standing instructions named in Freedom's test runs of 2026-09-23 on 0.156.0. And the operator reports that a working Codex session is harder to redirect. None of the three was rerun or timed by this package on the installed version, the middle one has not been run on Claude Code at all, and every evidence sentence says so. [RUBRIC.md](./RUBRIC.md) has the protocol for each, so anyone can produce a result that changes a row.
+Both check all eleven boxes, and both are strongly recommended: Claude Code totals 22.9 of 23 and Codex 22.7. The three rows that separated them on 2026-10-13 did not come back. Through `codex app-server`, a blocking Codex question stayed open unanswered for 150 seconds; whether the Codex app or the phone expires a card was not observed, and openai/codex issue 28969 was still open. Both harnesses used the tool their standing instructions named in nine of nine runs. And both took a redirect into a running task without being stopped. The remaining difference on the card is the moments row: Claude Code names 13 of the 14 moments and Codex 12. [RUBRIC.md](./RUBRIC.md) has the protocol for each row, so anyone can produce a result that changes one.
 
 ## Where this came from
 

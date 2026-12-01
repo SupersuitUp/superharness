@@ -235,8 +235,10 @@ test("the remaining origin strings: labels, marketplaces, skills, and the event 
   assert.equal(cx.pluginCacheDir(HOME), "/Users/someone/.codex/plugins/cache");
   assert.equal(cx.marketplacesDir(HOME), "/Users/someone/.codex/plugins/marketplaces");
   assert.equal(cx.worktreesDir("/repo"), "/repo/.claude/worktrees");
+  // The origin's eleven, in its order, then the two read from the 2.1.333 program text on 2026-11-30.
   assert.deepEqual(cc.events, ["SessionStart", "SessionEnd", "UserPromptSubmit", "PreToolUse", "PostToolUse",
-    "PostToolUseFailure", "PreCompact", "Stop", "Notification", "PermissionRequest", "SubagentStop"]);
+    "PostToolUseFailure", "PreCompact", "Stop", "Notification", "PermissionRequest", "SubagentStop",
+    "PostCompact", "SubagentStart"]);
   assert.deepEqual(cx.events, ["SessionStart", "SessionEnd", "UserPromptSubmit", "PreToolUse", "PostToolUse",
     "PermissionRequest", "PreCompact", "PostCompact", "SubagentStart", "SubagentStop", "Stop", "Interrupt"]);
 });
@@ -303,14 +305,25 @@ test("codex: plugin hooks are unmeasured, never a no we did not prove", () => {
 });
 test("an answer that rests on the operator's report says so in its evidence sentence", () => {
   const a = codex({}).abilities;
-  for (const k of ["phone", "askCard", "subagents"]) {
-    assert.match(a[k].evidence, /operator reports/, k);
-    assert.match(a[k].evidence, /firsthand report, 2026-10-13/, k);
-    assert.equal(a[k].measured, "2026-10-13", k);
-    assert.equal(a[k].version, "codex-cli 0.162.1", k);
-  }
+  // phone still rests on his report. askCard and subagents were run on 2026-11-30 and no longer do.
+  assert.match(a.phone.evidence, /operator reports/);
+  assert.match(a.phone.evidence, /firsthand report, 2026-10-13/);
+  assert.equal(a.phone.measured, "2026-10-13");
+  assert.equal(a.phone.version, "codex-cli 0.162.1");
   assert.match(a.phone.evidence, /start, stop and pair/);
   assert.match(a.phone.evidence, /remote_control removed/);
+  for (const k of ["askCard", "subagents"]) {
+    assert.deepEqual([a[k].answer, a[k].measured, a[k].version], ["yes", "2026-11-30", "codex-cli 0.172.0"], k);
+    assert.doesNotMatch(a[k].evidence, /operator reports/, k);
+  }
+  assert.match(a.askCard.evidence, /request_user_input_async/);
+  assert.match(a.askCard.evidence, /not observed/);
+  assert.match(a.subagents.evidence, /thread_spawn/);
+});
+test("the rows not re-run on 2026-11-30 keep the date and version they were measured on", () => {
+  const cx = codex({}).abilities;
+  assert.deepEqual([cx.backgroundSession.measured, cx.backgroundSession.version], ["2026-10-17", "codex-cli 0.162.1"]);
+  assert.deepEqual([cx.phone.measured, cx.phone.version], ["2026-10-13", "codex-cli 0.162.1"]);
 });
 test("the two safety abilities carry what was run or read, on which version, for both harnesses", () => {
   const cx = codex({}).abilities, cc = claudeCode({}).abilities;
@@ -324,42 +337,54 @@ test("the two safety abilities carry what was run or read, on which version, for
   assert.match(cc.permissionGate.evidence, /--permission-mode/);
   assert.match(cc.permissionGate.evidence, /--allowedTools/);
 });
-test("cardWaits: Codex is a measured no that cites the open issue and the operator, and says it was not re-timed", () => {
+test("cardWaits: Codex is a timed yes through the app-server that still cites the open issue and says the app was not observed", () => {
   const a = codex({}).abilities.cardWaits;
-  assert.equal(a.answer, "no");
-  assert.equal(a.measured, "2026-10-13");
-  assert.equal(a.version, "codex-cli 0.162.1");
+  assert.equal(a.answer, "yes");
+  assert.equal(a.measured, "2026-11-30");
+  assert.equal(a.version, "codex-cli 0.172.0");
+  assert.match(a.evidence, /app-server/);
+  assert.match(a.evidence, /150 seconds/);
+  assert.match(a.evidence, /autoResolutionMs null/);
   assert.match(a.evidence, /openai\/codex issue 28969/);
   assert.match(a.evidence, /0\.141\.0/);
-  assert.match(a.evidence, /operator reports/);
-  assert.match(a.evidence, /not re-timed/);
+  assert.match(a.evidence, /not observed/);
 });
-test("cardWaits: Claude Code's answer says it was read from the program's settings text, not timed", () => {
+test("cardWaits: Claude Code's answer says it was read from the program's settings text, not timed, and says what the apps do", () => {
   const a = claudeCode({}).abilities.cardWaits;
   assert.equal(a.answer, "yes");
-  assert.equal(a.measured, "2026-10-13");
+  assert.equal(a.measured, "2026-11-30");
+  assert.equal(a.version, "2.1.333 (Claude Code)");
   assert.match(a.evidence, /askUserQuestionTimeout/);
   assert.match(a.evidence, /never/);
   assert.match(a.evidence, /not timed/);
+  assert.match(a.evidence, /desktop and web apps may move on/);
+  assert.match(a.evidence, /absent from the settings files/);
 });
 test("the moldability and steerability answers say what was run, by whom, on which version, and what was not rerun", () => {
   const cx = codex({}).abilities, cc = claudeCode({}).abilities;
-  assert.deepEqual([cx.followsStanding.answer, cx.followsStanding.measured, cx.followsStanding.version], ["no", "2026-09-23", "0.156.0"]);
-  assert.match(cx.followsStanding.evidence, /Freedom's test notes/);
-  assert.match(cx.followsStanding.evidence, /three `codex exec` runs/);
-  assert.match(cx.followsStanding.evidence, /not rerun on the installed version/);
-  assert.equal(cc.followsStanding.answer, "unmeasured");
-  assert.match(cc.followsStanding.evidence, /has not been run on Claude Code/);
-  assert.deepEqual([cc.steersMidTask.answer, cc.steersMidTask.measured, cc.steersMidTask.version], ["yes", "2026-10-13", "2.1.296 (Claude Code)"]);
-  assert.deepEqual([cx.steersMidTask.answer, cx.steersMidTask.measured, cx.steersMidTask.version], ["no", "2026-10-13", "codex-cli 0.162.1"]);
-  assert.match(cx.steersMidTask.evidence, /operator's firsthand report/);
-  assert.match(cx.steersMidTask.evidence, /no timed test was run/);
-  assert.deepEqual([cx.takesIdentity.answer, cx.takesIdentity.measured, cx.takesIdentity.version], ["yes", "2026-09-23", "0.156.0"]);
-  assert.equal(cc.takesIdentity.answer, "yes");
+  const at = (a) => [a.answer, a.measured, a.version];
+  const CX = ["yes", "2026-11-30", "codex-cli 0.172.0"], CC = ["yes", "2026-11-30", "2.1.333 (Claude Code)"];
+  for (const k of ["followsStanding", "steersMidTask", "takesIdentity", "extendsSystemPrompt"]) {
+    assert.deepEqual(at(cx[k]), CX, `codex ${k}`);
+    assert.deepEqual(at(cc[k]), CC, `claude-code ${k}`);
+  }
+  // followsStanding: the rubric's three conditions, three runs each, counted per condition.
+  for (const a of [cx.followsStanding, cc.followsStanding]) {
+    assert.match(a.evidence, /nine fresh/);
+    assert.match(a.evidence, /3 of 3 runs with no hint, 3 of 3 told the person was away on a phone, and 3 of 3 told the tool by name/);
+  }
+  assert.match(cx.followsStanding.evidence, /AGENTS\.md/);
+  assert.match(cc.followsStanding.evidence, /SessionStart hook context/);
+  // steersMidTask: a redirect delivered into the running turn, not after it.
+  assert.match(cx.steersMidTask.evidence, /turn\/steer/);
+  assert.match(cc.steersMidTask.evidence, /--input-format stream-json/);
+  for (const a of [cx.steersMidTask, cc.steersMidTask]) assert.match(a.evidence, /never made s3\.txt or s4\.txt/);
+  for (const a of [cx.takesIdentity, cc.takesIdentity]) assert.match(a.evidence, /MARIGOLD-417/);
   assert.match(cc.extendsSystemPrompt.evidence, /--append-system-prompt/);
   assert.match(cc.extendsSystemPrompt.evidence, /--system-prompt/);
-  assert.equal(cx.extendsSystemPrompt.answer, "yes");
+  assert.match(cc.extendsSystemPrompt.evidence, /HELIOTROPE-552/);
   assert.match(cx.extendsSystemPrompt.evidence, /developer_instructions/);
+  assert.match(cx.extendsSystemPrompt.evidence, /HELIOTROPE-552/);
   assert.match(cx.extendsSystemPrompt.evidence, /no flag/i);
 });
 test("no evidence sentence states a motive or carries an em dash", () => {
