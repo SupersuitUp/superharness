@@ -51,7 +51,7 @@ The aim is the best possible safe superintelligence in a person's hands, not sup
 
 A shortfall is a row answered with a measured no. A row nobody has measured is not a shortfall, and it is named beside the standing so that a recommendation resting on an unmeasured row can be seen to rest on it.
 
-On the versions measured: Claude Code is strongly recommended, with `followsStanding` not measured yet. Codex is supported, with three measured shortfalls: `cardWaits`, `followsStanding` and `steersMidTask`. These are the only two superharnesses this package knows of. The standard and the check are public so that more can be built and shown to pass.
+On the versions measured (re-run on 2026-11-30, Claude Code 2.1.333 and codex-cli 0.172.0): Claude Code is strongly recommended, with no measured shortfall and no row left unmeasured. Codex is supported, with one measured shortfall: `cardWaits`. A question card is judged on the surface the person answers on, the Codex app and the phone, and those were not observed on 2026-11-30, so the row keeps its measured no of 2026-10-13. `followsStanding` and `steersMidTask` measured yes on Codex on 2026-11-30, in a minimal setup without Supersuit loaded. These are the only two superharnesses this package knows of. The standard and the check are public so that more can be built and shown to pass.
 
 `standing(profile)` returns `{ id, says, shortfalls, unmeasured, missing }`, and `superharness rubric` prints it on the first line for each harness.
 
@@ -102,36 +102,36 @@ Find a flag or a config key, in the harness's own help or program text, that app
 
 ## What the two shipped adapters score
 
-These are the answers in the adapter files on the day this version was written. Run `superharness rubric` to see the current ones with the evidence sentence for every row.
+These are the answers in the adapter files on the day this version was written. Run `superharness rubric` to see the current ones with the evidence sentence for every row. Every scorecard row was re-run on 2026-11-30 on Claude Code 2.1.333 and codex-cli 0.172.0, except two on Codex that say why.
 
 | Row | Claude Code | Codex |
 | --- | --- | --- |
 | Superharness | yes, 11 of 11 | yes, 11 of 11 |
-| `phone` | yes, measured 2026-10-13 on 2.1.296 | yes, measured 2026-10-13 on codex-cli 0.162.1, on the operator's report |
-| `backgroundSession` | yes, measured 2026-10-13 on 2.1.296 | yes, measured 2026-09-24 on 0.156.0 |
-| `askCard` | yes, measured 2026-10-13 on 2.1.296 | yes, measured 2026-10-13 on codex-cli 0.162.1, on the operator's report |
-| `cardWaits` | yes, read from the 2.1.296 program text on 2026-10-13, not timed | no, 2026-10-13 on codex-cli 0.162.1, from an open issue and the operator's report |
-| `subagents` | yes, measured 2026-10-13 on 2.1.296 | yes, measured 2026-10-13 on codex-cli 0.162.1, on the operator's report |
-| `mcp` | yes, measured 2026-10-13 on 2.1.296 | yes, measured 2026-09-23 on 0.156.0 |
-| `liveSessions` | yes, measured 2026-10-13 on 2.1.296 | yes, measured 2026-09-23 on 0.156.0 |
+| `phone` | yes, measured 2026-11-30 on 2.1.333 | yes, measured 2026-10-13 on codex-cli 0.162.1, on the operator's report, not re-run |
+| `backgroundSession` | yes, measured 2026-11-30 on 2.1.333, read from the session registry | yes, measured 2026-10-17 on 0.162.1, not re-run |
+| `askCard` | yes, measured 2026-11-30 on 2.1.333 | yes, measured 2026-11-30 on codex-cli 0.172.0 |
+| `cardWaits` | yes, read from the 2.1.296 program text on 2026-10-13, not timed; 2.1.333 text names an app risk | no, 2026-10-13 on codex-cli 0.162.1; app-server check of 2026-11-30 in the evidence |
+| `subagents` | yes, measured 2026-11-30 on 2.1.333 | yes, measured 2026-11-30 on codex-cli 0.172.0 |
+| `mcp` | yes, measured 2026-11-30 on 2.1.333 | yes, measured 2026-11-30 on codex-cli 0.172.0 |
+| `liveSessions` | yes, measured 2026-11-30 on 2.1.333 | yes, measured 2026-11-30 on codex-cli 0.172.0 |
 | **Reach** | **12 of 12** | **10 of 12** |
-| `moments` | 11 of 14 | 12 of 14 |
+| `moments` | 13 of 14 | 12 of 14 |
 | `identity` | hook context | file |
-| `takesIdentity` | yes, 2026-10-13 on 2.1.296, on the commissioning session's report | yes, measured 2026-09-23 on 0.156.0 |
-| `followsStanding` | not measured | no, measured 2026-09-23 on 0.156.0, not rerun on 0.162.1 |
-| `steersMidTask` | yes, measured 2026-10-13 on 2.1.296 | no, 2026-10-13 on codex-cli 0.162.1, on the operator's report, no timed test |
-| `extendsSystemPrompt` | yes, read from the help text of 2.1.296 on 2026-10-13 | yes, read from the help and program text of codex-cli 0.162.1 on 2026-10-13 |
-| **Moldability** | **6.6 of 9** | **6.7 of 9** |
-| **Steerability** | **2 of 2** | **0 of 2** |
-| **Total** | **20.6 of 23** | **16.7 of 23** |
+| `takesIdentity` | yes, measured 2026-11-30 on 2.1.333 | yes, measured 2026-11-30 on codex-cli 0.172.0 |
+| `followsStanding` | yes, 9 of 9 runs, 2026-11-30 on 2.1.333 | yes, 9 of 9 runs, 2026-11-30 on codex-cli 0.172.0 |
+| `steersMidTask` | yes, measured 2026-11-30 on 2.1.333 | yes, measured 2026-11-30 on codex-cli 0.172.0 |
+| `extendsSystemPrompt` | yes, measured 2026-11-30 on 2.1.333 | yes, measured 2026-11-30 on codex-cli 0.172.0 |
+| **Moldability** | **8.9 of 9** | **8.7 of 9** |
+| **Steerability** | **2 of 2** | **2 of 2** |
+| **Total** | **22.9 of 23** | **20.7 of 23** |
 
 How to read the differences:
 
-- **`cardWaits`.** Codex's answer is a no: openai/codex issue 28969, first reported on codex-cli 0.141.0 and still open on 2026-10-13, reports that Codex accepts the recommended answer to a question by itself within 60 seconds, and the operator reports the same from his own use. This package did not re-time it on the installed version. Claude Code's yes was read from the program's settings text, which gives the question timeout the choices 60s, 5m, 10m and never and says it defaults to never. It was not timed on a session either.
-- **`followsStanding`.** Codex's no comes from Freedom's test notes of 2026-09-23 on 0.156.0, under the protocol above, and was not rerun on the installed version. Claude Code has not been run under that protocol, so its row is not measured and scores nothing. The two points are not a comparison between the two harnesses until it is.
-- **`steersMidTask`.** Claude Code's yes was observed on 2026-10-13. Codex's no is the operator's firsthand report that day, and no timed test was run.
-- **`moments`.** Codex names 12 of the 14 moments and Claude Code names 11.
-- **Reports and readings.** Remote control, the question card and helpers on Codex each rest on the operator's firsthand report of 2026-10-13. Several answers on both sides were read from help or program text and not from a session. Every evidence sentence says which it is, and a run anyone records replaces a report or a reading with an observation.
+- **`moments`.** Claude Code names 13 of the 14 moments and Codex names 12. The 2.1.333 program text lists `PostCompact` and `SubagentStart`, which the adapter now names. Claude Code has no interrupt moment. Codex has no tool-failed moment and no notification moment.
+- **`cardWaits`.** The row is judged on the surface the person answers on, the app and the phone, and neither harness was observed there on 2026-11-30. Codex keeps its measured no of 2026-10-13 (openai/codex issue 28969, still open on 2026-11-30). Through `codex app-server`, a blocking question in plan mode carried no auto-resolve time and stayed open, unanswered, for the 150 seconds the check held it; how long the async card waits was not measured. Claude Code keeps its reading of 2026-10-13. Its 2.1.333 settings text adds an unobserved risk: the desktop and web apps may move on from an unanswered question unless `askUserQuestionTimeout` is set to `never`, and it was not set on the measuring Mac.
+- **`followsStanding`.** Both harnesses used the named tool in all nine runs, in all three conditions. The re-run used a minimal setup without Supersuit loaded: one standing instruction and one stub tool. Codex's no of 2026-09-23 on 0.156.0 was measured with Freedom installed, so the two runs are not the same setup. Codex ran with gpt-6.1-sol and Claude Code with claude-opus-5-5.
+- **`steersMidTask`.** Both took a redirect into the running task without being stopped: Codex through the app-server's `turn/steer`, Claude Code through a second message on `--input-format stream-json`. The task ran about 30 seconds (five steps of six seconds), shorter than the few minutes the protocol asks for.
+- **Not re-run.** Codex `phone` still rests on the operator's report of 2026-10-13: his test from the ChatGPT app on 2026-11-30 had not been reported back. Codex `backgroundSession` was not re-run because its method starts an app-server daemon, and the operator's own daemon was in use that day.
 
 One more difference is not on this card. Claude Code keeps a registry of running sessions and Codex was measured not to, which is the `liveSessionRegistry` ability, and it decides the recommendation for anyone who names it as a need.
 

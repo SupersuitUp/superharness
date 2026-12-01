@@ -54,7 +54,9 @@ test("no scorecard-only ability is read by any box", () => {
   assert.equal(isSuperharness(superToy()), true);
 });
 test("a card that waits is not a box: Codex checks box 11 with cardWaits a measured no", () => {
-  const p = codex({});
+  // The shipped Codex row became a yes on 2026-11-30, so the measured no of 2026-10-13 is set here.
+  const no = { answer: "no", measured: "2026-10-13", version: "codex-cli 0.162.1", evidence: "openai/codex issue 28969" };
+  const p = defineHarness({ ...codex({}), abilities: { ...codex({}).abilities, cardWaits: no } });
   assert.equal(p.abilities.cardWaits.answer, "no");
   assert.equal(p.can.cardWaits, false);
   assert.equal(checkBar(p).find((b) => b.id === "questionCard").ok, true);
