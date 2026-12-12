@@ -198,7 +198,7 @@ Prints every command with its options. `superharness --version` prints the packa
 
 ```
 $ superharness --version
-0.5.0 (standard 2.2.0)
+0.6.0 (standard 2.2.0)
 ```
 
 ## The library
@@ -255,8 +255,8 @@ recommend({ needs: ["liveSessionRegistry"] }, [h, codex]).because;
 | `MODEL_ROWS`, `MODEL_RESULTS`, `scoreModel(results)` | The model scorecard. `MODEL_RESULTS` is empty: a model scorecard is filled only by a recorded run |
 | `recommend({ needs }, profiles)` | `{ pick, because, ranked }`. Only a superharness is ever picked |
 | `remoteControlWarning(profile, { profiles })` | Three lines, or `null` when remote control is measured. `phoneLineWarning` is still exported and is the same function |
-| `slugCwd(cwd)`, `isCodexTurn(line)`, `isQwenTurn(line)` | Helpers the adapters use, exported by name |
-| `PLACES`, `claudeCodePlaces(env)`, `codexPlaces(env)`, `qwenCodePlaces(env)` | The places of each shipped harness, also importable alone from `@supersuit/superharness/places` |
+| `slugCwd(cwd)`, `isCodexTurn(line)`, `isQwenTurn(line)`, `isAntigravityTurn(line)` | Helpers the adapters use, exported by name |
+| `PLACES`, `claudeCodePlaces(env)`, `codexPlaces(env)`, `qwenCodePlaces(env)`, `antigravityCliPlaces(env)` | The places of each shipped harness, also importable alone from `@supersuit/superharness/places` |
 
 The program finder the Claude Code adapter uses is a separate entry point:
 

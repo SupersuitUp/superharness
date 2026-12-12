@@ -12,7 +12,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (f) => readFileSync(join(ROOT, f), "utf8");
 const PROSE = ["STANDARD.md", "RUBRIC.md", "README.md", "CHANGELOG.md"];
 const SOURCE = ["src/contract.mjs", "src/bar.mjs", "src/card.mjs", "src/define.mjs", "src/registry.mjs", "src/conformance.mjs", "src/rubric.mjs",
-  "src/bin-resolver.mjs", "src/places.mjs", "src/adapters/claude-code.mjs", "src/adapters/codex.mjs", "src/adapters/qwen-code.mjs", "src/index.mjs", "bin/superharness.mjs",
+  "src/bin-resolver.mjs", "src/places.mjs", "src/adapters/claude-code.mjs", "src/adapters/codex.mjs", "src/adapters/qwen-code.mjs", "src/adapters/antigravity-cli.mjs", "src/index.mjs", "bin/superharness.mjs",
   "src/codex-background.mjs", "src/uds-websocket.mjs", "bin/codex-background.mjs"];
 
 test("STANDARD.md is titled as the standard and carries the definition sentence", () => {
@@ -103,12 +103,12 @@ test("no prose file contains an em dash", () => {
 test("no prose file names a harness other than the two shipped", () => {
   for (const f of PROSE)
     for (const w of ["cursor", "gemini", "opencode", "copilot", "windsurf"])
-      assert.ok(!new RegExp(w, "i").test(read(f)), `${f} names ${w}`);
+      assert.ok(!new RegExp(w, "i").test(read(f).replaceAll(".gemini", "")), `${f} names ${w}`);
 });
 test("no source file names a harness other than the two shipped", () => {
   for (const f of SOURCE)
     for (const w of ["cursor", "gemini", "opencode", "copilot", "windsurf"])
-      assert.ok(!new RegExp(w, "i").test(read(f)), `${f} names ${w}`);
+      assert.ok(!new RegExp(w, "i").test(read(f).replaceAll(".gemini", "")), `${f} names ${w}`);
 });
 test("the README shows every command", () => {
   const doc = read("README.md");
@@ -185,7 +185,7 @@ test("the totals RUBRIC.md states are the totals the code computes", async () =>
 // counts literals that look like Freedom's own version, one reads `label =` as a launchd label.
 // Both fired on the first vendored copy (2026-10-13), so the source stays clear of both shapes.
 test("no source file carries a consumer's version number or a `label =` assignment", () => {
-  for (const f of ["src/bin-resolver.mjs", "src/registry.mjs", "src/rubric.mjs", "src/conformance.mjs", "src/define.mjs", "src/contract.mjs", "src/bar.mjs", "src/places.mjs", "src/adapters/claude-code.mjs", "src/adapters/codex.mjs", "src/adapters/qwen-code.mjs", "bin/superharness.mjs"]) {
+  for (const f of ["src/bin-resolver.mjs", "src/registry.mjs", "src/rubric.mjs", "src/conformance.mjs", "src/define.mjs", "src/contract.mjs", "src/bar.mjs", "src/places.mjs", "src/adapters/claude-code.mjs", "src/adapters/codex.mjs", "src/adapters/qwen-code.mjs", "src/adapters/antigravity-cli.mjs", "bin/superharness.mjs"]) {
     const s = read(f);
     assert.ok(!/\bv6\.\d+\.\d+/.test(s), `${f} names a Freedom version`);
     assert.ok(!/\blabel\s*=\s*/i.test(s), `${f} has a label = assignment`);

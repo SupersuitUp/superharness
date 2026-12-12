@@ -166,5 +166,38 @@ export function qwenCodePlaces(env = {}) {
   };
 }
 
+/**
+ * Antigravity CLI's places, read from agy 1.5.30 on 2026-12-12 (its built-in docs and a run in a
+ * scratch HOME). Global customizations live in ~/.gemini/config, the CLI's own state in
+ * ~/.gemini/antigravity-cli. agy has no environment variable that moves its home.
+ */
+export function antigravityCliPlaces() {
+  const configDir = (home) => join(home, ".gemini");
+  const pluginCacheDir = (home) => join(configDir(home), "config", "plugins");
+  const marketplacesDir = () => null;
+  return {
+    configDir,
+    settingsFile: (home) => join(configDir(home), "antigravity-cli", "settings.json"),
+    pluginCacheDir,
+    marketplacesDir,
+    skillsDir: (home) => join(configDir(home), "config", "skills"),
+    // No per-process registry was found on disk.
+    sessionsDir: () => null,
+    transcriptsRoot: (home) => join(configDir(home), "antigravity-cli", "brain"),
+    // brain/<conversationId>/.system_generated/logs/transcript_full.jsonl; the cwd does not enter it.
+    transcriptPath: (home, _cwd, sessionId) =>
+      home && sessionId ? join(configDir(home), "antigravity-cli", "brain", sessionId, ".system_generated", "logs", "transcript_full.jsonl") : null,
+    worktreesDir: (root) => join(root, ".claude", "worktrees"),
+    projectDir: (root) => join(root, ".agents"),
+    // Unmeasured: agy read AGENTS.md from the workspace; which user-level file it reads was not observed.
+    userInstructionsFile: () => null,
+    isInsidePluginFolder: pluginFolderTest(pluginCacheDir, marketplacesDir),
+    // agy keeps its Google sign-in itself; this package names no file for it.
+    credentialsFile: () => null,
+    bridgeSpawnDir: () => null,
+    bridgePointerFile: () => null,
+  };
+}
+
 /** The places of every shipped harness, by id: `PLACES[id](env)`. */
-export const PLACES = Object.freeze({ "claude-code": claudeCodePlaces, codex: codexPlaces, "qwen-code": qwenCodePlaces });
+export const PLACES = Object.freeze({ "claude-code": claudeCodePlaces, codex: codexPlaces, "qwen-code": qwenCodePlaces, "antigravity-cli": antigravityCliPlaces });
