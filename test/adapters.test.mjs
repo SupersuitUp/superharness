@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import claudeCode, { slugCwd } from "../src/adapters/claude-code.mjs";
 import codex, { isCodexTurn, CODEX_BACKGROUND } from "../src/adapters/codex.mjs";
 import qwenCode, { isQwenTurn } from "../src/adapters/qwen-code.mjs";
+import antigravityCli, { isAntigravityTurn } from "../src/adapters/antigravity-cli.mjs";
 import { ABILITIES, MOMENTS } from "../src/contract.mjs";
 
 const HOME = "/Users/someone";
@@ -508,4 +509,36 @@ test("qwen-code: a turn is a user or assistant record, never one Qwen marks as s
   assert.equal(isQwenTurn({ type: "assistant", provenance: "subagent" }), false);
   assert.equal(isQwenTurn({ type: "system" }), false);
   assert.equal(isQwenTurn(null), false);
+});
+
+test("antigravity-cli: id, bin, moments, identity and the rows measured on 1.5.30", () => {
+  const p = antigravityCli({});
+  assert.equal(p.id, "antigravity-cli");
+  assert.equal(p.label, "Antigravity CLI");
+  assert.equal(p.bin(), "agy");
+  assert.equal(antigravityCli({ SUPERHARNESS_AGY_BIN: " /x/agy " }).bin(), "/x/agy");
+  assert.equal(p.moments.beforeTool, "PreToolUse");
+  assert.equal(p.moments.promptSubmitted, "PreInvocation");
+  assert.equal(p.moments.interrupt, null);
+  assert.deepEqual(p.events, ["SessionStart", "PreToolUse", "PostToolUse", "PreInvocation", "PostInvocation", "Stop"]);
+  assert.equal(p.deliverIdentity.via, "hook-context");
+  assert.equal(p.pluginManifestDir, ".antigravity-plugin");
+  assert.equal(p.pluginRootEnv, "PLUGIN_ROOT");
+  for (const k of ["refuseTool", "mcp", "permissionGate"]) assert.equal(p.abilities[k].answer, "yes", k);
+  assert.equal(p.abilities.phone.answer, "unmeasured");
+  assert.equal(p.questionCard, undefined);
+  assert.deepEqual(p.runPrompt({ prompt: "hi", extra: ["--print-timeout", "60"] }), { cmd: "agy", args: ["-p", "hi", "--output-format", "json", "--print-timeout", "60"] });
+  assert.ok(!JSON.stringify(p.runPrompt({ prompt: "x" })).includes("dangerously"));
+});
+test("antigravity-cli: every row's evidence names the version and the day it was read", () => {
+  for (const [k, a] of Object.entries(antigravityCli({}).abilities)) {
+    assert.match(a.evidence, /1\.5\.30/, k);
+    assert.match(a.evidence + (a.measured || ""), /2026-12-12/, k);
+  }
+});
+test("antigravity-cli: a turn is the typed request or the model's reply", () => {
+  assert.equal(isAntigravityTurn({ type: "USER_INPUT", source: "USER_EXPLICIT" }), true);
+  assert.equal(isAntigravityTurn({ type: "PLANNER_RESPONSE", source: "MODEL" }), true);
+  assert.equal(isAntigravityTurn({ type: "SYSTEM_MESSAGE", source: "SYSTEM_SDK" }), false);
+  assert.equal(isAntigravityTurn({ type: "GENERIC", source: "MODEL" }), false);
 });

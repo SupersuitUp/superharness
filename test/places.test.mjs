@@ -323,3 +323,22 @@ test("qwen-code: the config home is ~/.qwen, QWEN_HOME moves it, and a record si
   assert.equal(PLACES["qwen-code"], qwenCodePlaces);
   assert.deepEqual(Object.keys(p).sort(), [...OLD_KEYS, ...NEW_KEYS].sort());
 });
+
+test("antigravity-cli: the config home is ~/.gemini, and a record is brain/<id>/.system_generated/logs/transcript_full.jsonl", () => {
+  const { antigravityCliPlaces } = places;
+  const p = antigravityCliPlaces({});
+  assert.equal(p.configDir("/h"), "/h/.gemini");
+  assert.equal(p.settingsFile("/h"), "/h/.gemini/antigravity-cli/settings.json");
+  assert.equal(p.pluginCacheDir("/h"), "/h/.gemini/config/plugins");
+  assert.equal(p.marketplacesDir("/h"), null);
+  assert.equal(p.skillsDir("/h"), "/h/.gemini/config/skills");
+  assert.equal(p.transcriptsRoot("/h"), "/h/.gemini/antigravity-cli/brain");
+  assert.equal(p.transcriptPath("/h", "/any", "abc"), "/h/.gemini/antigravity-cli/brain/abc/.system_generated/logs/transcript_full.jsonl");
+  assert.equal(p.transcriptPath("/h", "/any", ""), null);
+  assert.equal(p.sessionsDir("/h"), null);
+  assert.equal(p.userInstructionsFile("/h"), null);
+  assert.equal(p.credentialsFile("/h"), null);
+  assert.equal(p.isInsidePluginFolder("/h/.gemini/config/plugins/supersuit/x", "/h"), true);
+  assert.equal(PLACES["antigravity-cli"], antigravityCliPlaces);
+  assert.deepEqual(Object.keys(p).sort(), [...OLD_KEYS, ...NEW_KEYS].sort());
+});

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0 (2026-12-12)
+
+- **A fourth adapter, `antigravity-cli`, for Google's Antigravity CLI (`agy`) 1.5.30; not a superharness: phone, background sessions, helpers and the question card unmeasured.** Places: `~/.gemini` (settings in `antigravity-cli/settings.json`, plugins and skills under `config/`), records at `antigravity-cli/brain/<id>/.system_generated/logs/transcript_full.jsonl`, project folder `.agents`, no user instructions file measured. Six moments (PreInvocation is the prompt moment). Identity as hook context. A native plugin is `.antigravity-plugin/plugin.json` with `PLUGIN_ROOT`. Measured yes on 2026-12-12: `refuseTool`, `mcp`, `permissionGate`. `runPrompt` never passes `--dangerously-skip-permissions`. New exports: `antigravityCliPlaces`, `isAntigravityTurn`. No clause added to the standard.
+
 ## 0.5.0 (2026-11-30)
 
 - **A third adapter, `qwen-code`, for Qwen Code 0.29.1; not a superharness yet: phone and background sessions unmeasured.** Places honour `QWEN_HOME` (default `~/.qwen`), records sit at `projects/<cwd slug>/chats/<id>.jsonl`, instructions in `QWEN.md`, project folder `.qwen`. It names 13 of the 14 moments (no interrupt), delivers identity as hook context, and reads Claude Code's question card shape from `ask_user_question`. Measured yes: refusing a tool (`refuseTool`). Everything else read from the 0.29.1 program text is `unmeasured`, never a no. New exports: `qwenCodePlaces`, `isQwenTurn`. No clause added to the standard.

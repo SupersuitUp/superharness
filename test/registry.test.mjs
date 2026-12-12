@@ -97,9 +97,9 @@ test("loadAdapter refuses a file with no usable default export, by name", async 
   writeFileSync(file, "export const nothing = 1;");
   await assert.rejects(loadAdapter(file), /default export/);
 });
-test("the builtins are exactly the three shipped harnesses, and a registered one never joins HARNESSES", () => {
-  assert.deepEqual(Object.keys(BUILTIN), ["claude-code", "codex", "qwen-code"]);
-  assert.deepEqual(HARNESSES, ["claude-code", "codex", "qwen-code"]);
+test("the builtins are exactly the four shipped harnesses, and a registered one never joins HARNESSES", () => {
+  assert.deepEqual(Object.keys(BUILTIN), ["claude-code", "codex", "qwen-code", "antigravity-cli"]);
+  assert.deepEqual(HARNESSES, ["claude-code", "codex", "qwen-code", "antigravity-cli"]);
 });
 test("isSwapped and installed keep the origin's behaviour", () => {
   assert.equal(isSwapped({ env: {}, config: {} }), false);
