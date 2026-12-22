@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { connectDaemon, controlSocket, ensureDaemon, listSessions, startSession, stopSession } from "../src/codex-background.mjs";
+import { connectDaemon, controlSocket, ensureDaemon, envFlags, listSessions, startSession, stopSession } from "../src/codex-background.mjs";
 
 // The server's side of WebSocket: the 101 handshake, unmasking client frames, unmasked replies.
 function fakeDaemon(socketPath, answer) {
@@ -131,4 +131,21 @@ test("the bin never exits in the same breath as a print, and a usage error still
   assert.equal(r.status, 2);
   assert.equal(JSON.parse(r.stdout.trim()).ok, false);
   assert.equal(r.stdout.trim().split("\n").length, 1, "one line, never a second say() after the first");
+});
+
+test("env goes to that one thread's own commands, and a session with none sends no config", async () => {
+  const calls = [];
+  const connect = async () => ({ close() {}, call: async (method, params) => { calls.push([method, params]); return { thread: { id: "t1" }, turn: { id: "u1" } }; } });
+  await startSession({ prompt: "x", cwd: "/w", env: { A_MARK: "1", B_MARK: "two=2" }, connect });
+  assert.deepEqual(calls[0][1].config, { shell_environment_policy: { set: { A_MARK: "1", B_MARK: "two=2" } } });
+  calls.length = 0;
+  await startSession({ prompt: "x", cwd: "/w", env: {}, connect });
+  assert.equal("config" in calls[0][1], false);
+});
+
+test("--env NAME=VALUE repeats, keeps an = in the value, and refuses a bad name", () => {
+  assert.deepEqual(envFlags(["start", "--env", "A=1", "--name", "n", "--env", "B=x=y"]), { A: "1", B: "x=y" });
+  assert.deepEqual(envFlags(["start"]), {});
+  assert.throws(() => envFlags(["--env", "1BAD=x"]), /--env needs NAME=VALUE/);
+  assert.throws(() => envFlags(["--env"]), /--env needs NAME=VALUE/);
 });

@@ -2,13 +2,13 @@
 // The command the Codex adapter hands a host for a background session, so a host runs one program
 // and reads one line of JSON, whichever harness it is driving.
 //
-//   codex-background.mjs start --name <name> --cwd <dir> [--approval never] [--sandbox workspace-write] [--model <m>] [--codex <bin>] -- <prompt>
+//   codex-background.mjs start --name <name> --cwd <dir> [--approval never] [--sandbox workspace-write] [--model <m>] [--env NAME=VALUE]... [--codex <bin>] -- <prompt>
 //   codex-background.mjs list [--codex <bin>]
 //   codex-background.mjs stop <session-id> [--codex <bin>]
 //
 // Each prints one JSON object on stdout ({ ok: true, ... } or { ok: false, error }) and exits 0 or 1.
 // `start` starts the daemon when it is not running; `list` and `stop` do too, so a cold machine answers.
-import { controlSocket, ensureDaemon, listSessions, startSession, stopSession } from "../src/codex-background.mjs";
+import { controlSocket, ensureDaemon, envFlags, listSessions, startSession, stopSession } from "../src/codex-background.mjs";
 
 const argv = process.argv.slice(2);
 const dash = argv.indexOf("--");
@@ -30,7 +30,7 @@ try {
   if (verb === "start") {
     if (!prompt) say({ ok: false, error: "start needs a prompt after --" }, 2);
     const s = await startSession({ prompt, name: flag("--name"), cwd: flag("--cwd") || process.cwd(),
-      approvalPolicy: flag("--approval") || "never", sandbox: flag("--sandbox") || "workspace-write", model: flag("--model") || undefined, socket });
+      approvalPolicy: flag("--approval") || "never", sandbox: flag("--sandbox") || "workspace-write", model: flag("--model") || undefined, env: envFlags(head), socket });
     say({ ok: true, ...s, resume: `codex resume ${s.id}` });
   }
   if (verb === "list") say({ ok: true, sessions: await listSessions({ socket }) });

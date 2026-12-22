@@ -61,12 +61,16 @@ export async function connectDaemon({ socket, open = openUdsWebSocket, clientNam
  * Start a background session: a thread in `cwd`, named, with `prompt` as its first turn. Returns
  * { id, turnId, name } once the turn has started; the thread runs on in the daemon after this returns.
  * `approvalPolicy` is never by default, because nobody is watching to approve anything.
+ * `env` reaches the commands this one thread runs. The daemon is shared, so its own environment is every session's: a
+ * label put there would mark them all. Measured 2026-12-22 on codex-cli 0.179.0: a value set through the thread's
+ * `shell_environment_policy.set` was read by its shell command. It does not reach the thread's hooks.
  */
-export async function startSession({ prompt, name, cwd, approvalPolicy = "never", sandbox = "workspace-write", model, connect = connectDaemon, socket } = {}) {
+export async function startSession({ prompt, name, cwd, approvalPolicy = "never", sandbox = "workspace-write", model, env = {}, connect = connectDaemon, socket } = {}) {
   if (!prompt) throw new Error("startSession needs a prompt");
   const rpc = await connect({ socket });
   try {
-    const params = { cwd, approvalPolicy, sandbox, ...(model ? { model } : {}) };
+    const params = { cwd, approvalPolicy, sandbox, ...(model ? { model } : {}),
+      ...(Object.keys(env).length ? { config: { shell_environment_policy: { set: { ...env } } } } : {}) };
     const st = await rpc.call("thread/start", params);
     const id = st?.thread?.id;
     if (!id) throw new Error("thread/start returned no thread id");
@@ -74,6 +78,18 @@ export async function startSession({ prompt, name, cwd, approvalPolicy = "never"
     const turn = await rpc.call("turn/start", { threadId: id, input: [{ type: "text", text: prompt }] });
     return { id, turnId: turn?.turn?.id ?? null, name: name ?? null };
   } finally { rpc.close(); }
+}
+
+/** Every `--env NAME=VALUE` in an argument list, as one object. A bad name throws, so a label is never lost in silence. */
+export function envFlags(argv = []) {
+  const out = {};
+  argv.forEach((a, i) => {
+    if (a !== "--env") return;
+    const m = /^([A-Za-z_][A-Za-z0-9_]*)=([\s\S]*)$/.exec(argv[i + 1] ?? "");
+    if (!m) throw new Error("--env needs NAME=VALUE");
+    out[m[1]] = m[2];
+  });
+  return out;
 }
 
 /** Status as a host reads it: busy while a turn runs, idle between turns, and Codex's own word otherwise. */

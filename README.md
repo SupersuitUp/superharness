@@ -198,7 +198,7 @@ Prints every command with its options. `superharness --version` prints the packa
 
 ```
 $ superharness --version
-0.6.0 (standard 2.2.0)
+0.7.0 (standard 2.2.0)
 ```
 
 ## The library

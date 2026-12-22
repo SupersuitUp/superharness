@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0 (2026-12-22)
+
+- **A Codex background session can carry its own labels: `codex-background.mjs start --env NAME=VALUE`, repeatable, and `startSession({ env })`.** The value goes in the thread's `shell_environment_policy.set`, so only that thread's commands read it. The daemon's own environment is shared by every session, so a label in the starter's environment either never arrived or marked every session after it. Measured on codex-cli 0.179.0. It does not reach the thread's hooks. A bad name is refused.
+
 ## 0.6.0 (2026-12-12)
 
 - **A fourth adapter, `antigravity-cli`, for Google's Antigravity CLI (`agy`) 1.5.30; not a superharness: phone, background sessions, helpers and the question card unmeasured.** Places: `~/.gemini` (settings in `antigravity-cli/settings.json`, plugins and skills under `config/`), records at `antigravity-cli/brain/<id>/.system_generated/logs/transcript_full.jsonl`, project folder `.agents`, no user instructions file measured. Six moments (PreInvocation is the prompt moment). Identity as hook context. A native plugin is `.antigravity-plugin/plugin.json` with `PLUGIN_ROOT`. Measured yes on 2026-12-12: `refuseTool`, `mcp`, `permissionGate`. `runPrompt` never passes `--dangerously-skip-permissions`. New exports: `antigravityCliPlaces`, `isAntigravityTurn`. No clause added to the standard.
