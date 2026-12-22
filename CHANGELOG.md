@@ -2,7 +2,7 @@
 
 ## 0.7.0 (2026-12-22)
 
-- **A Codex background session can carry its own labels: `codex-background.mjs start --env NAME=VALUE`, repeatable, and `startSession({ env })`.** The value goes in the thread's `shell_environment_policy.set`, so only that thread's commands read it. The daemon's own environment is shared by every session, so a label in the starter's environment either never arrived or marked every session after it. Measured on codex-cli 0.179.0. It does not reach the thread's hooks. A bad name is refused.
+- **A Codex background session can carry its own labels: `codex-background.mjs start --env NAME=VALUE`, repeatable, and `startSession({ env })`.** The value goes in the thread's `shell_environment_policy.set`, so only that thread's commands read it. The daemon's own environment is shared by every session, so a label in the starter's environment either never arrived or marked every session after it. Measured on codex-cli 0.179.0. That does not reach the thread's hooks, so `--env-record <folder>` (`envRecord`) also writes `<thread id>.json` there before the first turn, for a hook to read by its session id. A bad name is refused.
 
 ## 0.6.0 (2026-12-12)
 

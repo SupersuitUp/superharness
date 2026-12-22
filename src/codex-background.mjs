@@ -14,7 +14,7 @@
 // Everything that touches the machine is injectable (`open`, `ensure`), so the tests drive a fake
 // daemon on a temporary socket and never a real Codex.
 import { execFileSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { openUdsWebSocket } from "./uds-websocket.mjs";
@@ -63,9 +63,11 @@ export async function connectDaemon({ socket, open = openUdsWebSocket, clientNam
  * `approvalPolicy` is never by default, because nobody is watching to approve anything.
  * `env` reaches the commands this one thread runs. The daemon is shared, so its own environment is every session's: a
  * label put there would mark them all. Measured 2026-12-22 on codex-cli 0.179.0: a value set through the thread's
- * `shell_environment_policy.set` was read by its shell command. It does not reach the thread's hooks.
+ * `shell_environment_policy.set` was read by its shell command.
+ * That does not reach the thread's hooks, so `envRecord` names a folder that gets \`<thread id>.json\` with the same
+ * values, written before the first turn: a hook has the thread's id in its payload and can read them there.
  */
-export async function startSession({ prompt, name, cwd, approvalPolicy = "never", sandbox = "workspace-write", model, env = {}, connect = connectDaemon, socket } = {}) {
+export async function startSession({ prompt, name, cwd, approvalPolicy = "never", sandbox = "workspace-write", model, env = {}, envRecord, connect = connectDaemon, socket } = {}) {
   if (!prompt) throw new Error("startSession needs a prompt");
   const rpc = await connect({ socket });
   try {
@@ -74,6 +76,10 @@ export async function startSession({ prompt, name, cwd, approvalPolicy = "never"
     const st = await rpc.call("thread/start", params);
     const id = st?.thread?.id;
     if (!id) throw new Error("thread/start returned no thread id");
+    if (envRecord && Object.keys(env).length) {
+      mkdirSync(envRecord, { recursive: true });
+      writeFileSync(join(envRecord, `${id}.json`), JSON.stringify(env) + "\n", { mode: 0o600 });
+    }
     if (name) await rpc.call("thread/name/set", { threadId: id, name });
     const turn = await rpc.call("turn/start", { threadId: id, input: [{ type: "text", text: prompt }] });
     return { id, turnId: turn?.turn?.id ?? null, name: name ?? null };

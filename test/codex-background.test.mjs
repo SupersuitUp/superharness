@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:net";
 import { createHash } from "node:crypto";
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
@@ -148,4 +148,18 @@ test("--env NAME=VALUE repeats, keeps an = in the value, and refuses a bad name"
   assert.deepEqual(envFlags(["start"]), {});
   assert.throws(() => envFlags(["--env", "1BAD=x"]), /--env needs NAME=VALUE/);
   assert.throws(() => envFlags(["--env"]), /--env needs NAME=VALUE/);
+});
+
+test("the record of a session's labels exists before its first turn, so its first hook can read it", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "labels-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  let atTurn = null;
+  const connect = async () => ({ close() {}, call: async (method) => {
+    if (method === "turn/start") atTurn = JSON.parse(readFileSync(join(dir, "t1.json"), "utf8"));
+    return { thread: { id: "t1" }, turn: { id: "u1" } };
+  } });
+  await startSession({ prompt: "x", cwd: "/w", env: { A_MARK: "1" }, envRecord: dir, connect });
+  assert.deepEqual(atTurn, { A_MARK: "1" });
+  await startSession({ prompt: "x", cwd: "/w", env: {}, envRecord: join(dir, "none"), connect: async () => ({ close() {}, call: async () => ({ thread: { id: "t2" } }) }) });
+  assert.equal(existsSync(join(dir, "none")), false, "no labels, no record");
 });
