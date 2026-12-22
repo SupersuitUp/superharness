@@ -64,7 +64,7 @@ export async function connectDaemon({ socket, open = openUdsWebSocket, clientNam
  * `env` reaches the commands this one thread runs. The daemon is shared, so its own environment is every session's: a
  * label put there would mark them all. Measured 2026-12-22 on codex-cli 0.179.0: a value set through the thread's
  * `shell_environment_policy.set` was read by its shell command.
- * That does not reach the thread's hooks, so `envRecord` names a folder that gets \`<thread id>.json\` with the same
+ * That does not reach the thread's hooks, so `envRecord` names a folder that gets `<thread id>.json` with the same
  * values, written before the first turn: a hook has the thread's id in its payload and can read them there.
  */
 export async function startSession({ prompt, name, cwd, approvalPolicy = "never", sandbox = "workspace-write", model, env = {}, envRecord, connect = connectDaemon, socket } = {}) {
